@@ -28,40 +28,64 @@ public class Main {
         board.setTargetVehicle("A");
 
         // Display menu
-        int choice = showMenu(scanner);
+        int choice = 0 ;
 
-        if (choice == 1) {
+        while (choice != 3) {
 
-            playGame(board, scanner);
+            choice = showMenu(scanner);
 
-        } else if (choice == 2) {
+            if (choice == 1) {
 
-            System.out.println("Goodbye!");
+                playGame(board, scanner);
 
-        } else {
+            } else if (choice == 3) {
 
-            System.out.println("Invalid option!");
+                System.out.println("Goodbye!");
+            }
         }
 
-        scanner.close();
     }
+
 
 
     public static int showMenu(Scanner scanner) {
 
-        System.out.println("\n======================");
-        System.out.println("       RUSH HOUR");
-        System.out.println("======================");
+        while (true) {
 
-        System.out.println("1. Start Game");
-        System.out.println("2. Exit");
+            System.out.println("\n======================");
+            System.out.println("       RUSH HOUR");
+            System.out.println("======================");
 
-        System.out.print("\nChoose an option: ");
+            System.out.println("1. Start Game");
+            System.out.println("2. Instructions");
+            System.out.println("3. Exit");
 
-        int choice = Integer.parseInt(scanner.nextLine());
+            System.out.print("\nChoose an option: ");
 
-        return choice;
+            String input = scanner.nextLine().trim();
+
+            if (input.equals("1")) {
+                return 1;
+
+            } else if (input.equals("2")) {
+
+                System.out.println("\nINSTRUCTIONS");
+                System.out.println("-------------");
+                System.out.println("Move vehicles to clear the path.");
+                System.out.println("Enter the vehicle ID you want to move.");
+                System.out.println("Enter the number of positions to move.");
+                System.out.println("Move target vehicle A through the right exit.");
+                System.out.println("Enter Q during the game to return to the menu.");
+
+            } else if (input.equals("3")) {
+                return 3;
+
+            } else {
+                System.out.println("Invalid option! Please choose 1, 2 or 3.");
+            }
+        }
     }
+
 
 
     public static void playGame(Board board, Scanner scanner) {
@@ -71,6 +95,10 @@ public class Main {
             System.out.println("\nCurrent board:");
             board.display();
 
+
+            System.out.println("\nAvailable vehicles:");
+            board.showVehicleIds();
+
             System.out.print("\nEnter vehicle ID (or Q to quit): ");
 
             String id = scanner.nextLine().trim();
@@ -78,6 +106,11 @@ public class Main {
             if (id.equalsIgnoreCase("Q")) {
                 System.out.println("Leaving game...");
                 return;
+            }
+
+            if (board.findVehicle(id) == null) {
+                System.out.println("Vehicle not found!");
+                continue;
             }
 
             System.out.print("Enter movement steps: ");

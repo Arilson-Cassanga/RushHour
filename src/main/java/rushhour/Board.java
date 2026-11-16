@@ -101,8 +101,14 @@ public class Board {
     public void showVehicleIds() {
         for (int i = 0; i < vehicles.size(); i++) {
             Vehicle vehicle = vehicles.get(i);
-            System.out.println(vehicle.getId());
-        }
+
+
+                    System.out.printf("%-1s - %-10s - Length: %d%n",
+                            vehicle.getId(),
+                            vehicle.getOrientation(),
+                            vehicle.getLength());
+                }
+
     }
 
 

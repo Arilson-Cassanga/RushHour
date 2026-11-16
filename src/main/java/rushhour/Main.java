@@ -1,3 +1,4 @@
+
 package rushhour;
 
 import java.util.Scanner;
@@ -23,29 +24,60 @@ public class Main {
         board.addVehicle(carC);
         board.addVehicle(carD);
 
-        // Select the target vehicle
+        // Select target vehicle
         board.setTargetVehicle("A");
 
-        System.out.println("\n========================");
-        System.out.println("      RUSH HOUR GAME");
-        System.out.println("========================");
+        // Display menu
+        int choice = showMenu(scanner);
 
-        System.out.println("\nYour objective is to move vehicle A out through the right exit.");
+        if (choice == 1) {
 
-        // Game loop
+            playGame(board, scanner);
+
+        } else if (choice == 2) {
+
+            System.out.println("Goodbye!");
+
+        } else {
+
+            System.out.println("Invalid option!");
+        }
+
+        scanner.close();
+    }
+
+
+    public static int showMenu(Scanner scanner) {
+
+        System.out.println("\n======================");
+        System.out.println("       RUSH HOUR");
+        System.out.println("======================");
+
+        System.out.println("1. Start Game");
+        System.out.println("2. Exit");
+
+        System.out.print("\nChoose an option: ");
+
+        int choice = Integer.parseInt(scanner.nextLine());
+
+        return choice;
+    }
+
+
+    public static void playGame(Board board, Scanner scanner) {
+
         while (!board.hasWon()) {
 
             System.out.println("\nCurrent board:");
             board.display();
 
-            System.out.print("\nEnter vehicle ID to move (or Q to quit): ");
+            System.out.print("\nEnter vehicle ID (or Q to quit): ");
 
             String id = scanner.nextLine().trim();
 
-            // Quit the game
             if (id.equalsIgnoreCase("Q")) {
-                System.out.println("Game ended.");
-                break;
+                System.out.println("Leaving game...");
+                return;
             }
 
             System.out.print("Enter movement steps: ");
@@ -54,7 +86,6 @@ public class Main {
 
             int steps;
 
-            // Convert input into an integer
             try {
                 steps = Integer.parseInt(input);
 
@@ -64,24 +95,11 @@ public class Main {
                 continue;
             }
 
-            // Move the selected vehicle
             board.moveVehicle(id, steps);
-
         }
 
-        if (board.hasWon()) {
-            System.out.println("\nCongratulations! You completed the puzzle!");
-        }
-
-        scanner.close();
+        System.out.println("\nGAME OVER! YOU WON!");
     }
 
 
-
-    // manue
-
-    public stact
-    1. Start Game
-2. Show Instructions
-3. Exit
 }

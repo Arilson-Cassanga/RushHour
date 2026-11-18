@@ -1,4 +1,6 @@
+
 package rushhour;
+
 import java.util.ArrayList;
 
 public class Board {
@@ -6,10 +8,9 @@ public class Board {
     private int rows;
     private int columns;
     private ArrayList<Vehicle> vehicles;
-    private String targetVehicleId;
-    private int exitRow;
 
-
+    private Player humanPlayer;
+    private Player machinePlayer;
 
     public Board(int rows, int columns) {
         this.rows = rows;
@@ -17,9 +18,54 @@ public class Board {
         this.vehicles = new ArrayList<>();
     }
 
+    // Configure both players
+    public void setPlayers(Player human, Player machine) {
+
+        if (human == null || machine == null) {
+            System.out.println("Invalid players!");
+            return;
+        }
+
+        this.humanPlayer = human;
+        this.machinePlayer = machine;
+    }
+
+    // Add vehicle
     public void addVehicle(Vehicle vehicle) {
 
-        // Check the starting position
+        if (vehicle == null) {
+            System.out.println("Invalid vehicle!");
+            return;
+        }
+
+        if (vehicle.getId() == null ||
+                vehicle.getId().trim().isEmpty()) {
+            System.out.println("Vehicle ID cannot be empty!");
+            return;
+        }
+
+        if (vehicle.getLength() < 2) {
+            System.out.println("Vehicle length must be at least 2!");
+            return;
+        }
+
+        if (vehicle.getOrientation() == null) {
+            System.out.println("Invalid vehicle orientation!");
+            return;
+        }
+
+        // Check duplicate IDs
+        for (int i = 0; i < vehicles.size(); i++) {
+
+            Vehicle existingCar = vehicles.get(i);
+
+            if (vehicle.getId().equals(existingCar.getId())) {
+                System.out.println("Vehicle ID already exists!");
+                return;
+            }
+        }
+
+        // Check starting position
         if (vehicle.getRow() < 0 ||
                 vehicle.getColumn() < 0 ||
                 vehicle.getRow() >= rows ||
@@ -29,19 +75,21 @@ public class Board {
             return;
         }
 
-        // Check the end of the car
+        // Check vehicle boundaries
         if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
 
-            int lastColumn = vehicle.getColumn() + vehicle.getLength() - 1;
+            int lastColumn = vehicle.getColumn()
+                    + vehicle.getLength() - 1;
 
             if (lastColumn >= columns) {
                 System.out.println("Car is outside the board!");
                 return;
             }
 
-        } else if (vehicle.getOrientation() == Orientation.VERTICAL) {
+        } else {
 
-            int lastRow = vehicle.getRow() + vehicle.getLength() - 1;
+            int lastRow = vehicle.getRow()
+                    + vehicle.getLength() - 1;
 
             if (lastRow >= rows) {
                 System.out.println("Car is outside the board!");
@@ -49,111 +97,114 @@ public class Board {
             }
         }
 
-        // Check each car already on the board
-        for (int k = 0; k < vehicles.size(); k++) {
+        // Check overlapping vehicles
+        for (int i = 0; i < vehicle.getLength(); i++) {
 
-            Vehicle existingCar = vehicles.get(k);
+            int newRow = vehicle.getRow();
+            int newColumn = vehicle.getColumn();
 
-            // Check each cell of the new car
-            for (int i = 0; i < vehicle.getLength(); i++) {
+            if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
+                newColumn += i;
+            } else {
+                newRow += i;
+            }
 
-                int newRow = vehicle.getRow();
-                int newColumn = vehicle.getColumn();
+            if (isCellOccupied(newRow, newColumn, null)) {
+                System.out.println("Car overlaps another car!");
+                return;
+            }
+        }
+
+        vehicles.add(vehicle);
+
+        System.out.println("Vehicle added successfully!");
+    }
+
+    // Check whether a cell is occupied
+    private boolean isCellOccupied(int row, int column, String ignoredId) {
+
+        for (int i = 0; i < vehicles.size(); i++) {
+
+            Vehicle vehicle = vehicles.get(i);
+
+            if (ignoredId != null &&
+                    vehicle.getId().equals(ignoredId)) {
+                continue;
+            }
+
+            for (int j = 0; j < vehicle.getLength(); j++) {
+
+                int vehicleRow = vehicle.getRow();
+                int vehicleColumn = vehicle.getColumn();
 
                 if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
-                    newColumn += i;
+                    vehicleColumn += j;
                 } else {
-                    newRow += i;
+                    vehicleRow += j;
                 }
 
-                // Check each cell of the existing car
-                for (int j = 0; j < existingCar.getLength(); j++) {
-
-                    int existingRow = existingCar.getRow();
-                    int existingColumn = existingCar.getColumn();
-
-                    if (existingCar.getOrientation() == Orientation.HORIZONTAL) {
-                        existingColumn += j;
-                    } else {
-                        existingRow += j;
-                    }
-
-                    // Reject if both cars occupy the same cell
-                    if (newRow == existingRow &&
-                            newColumn == existingColumn) {
-
-                        System.out.println("Car overlaps another car!");
-                        return;
-                    }
+                if (row == vehicleRow && column == vehicleColumn) {
+                    return true;
                 }
             }
         }
 
-        // Add the car if all checks passed
-        vehicles.add(vehicle);
+        return false;
     }
 
-
+    // Get number of vehicles
     public int getVehicleCount() {
         return vehicles.size();
     }
 
+    // Display vehicle IDs
     public void showVehicleIds() {
+
         for (int i = 0; i < vehicles.size(); i++) {
+
             Vehicle vehicle = vehicles.get(i);
 
-
-                    System.out.printf("%-1s - %-10s - Length: %d%n",
-                            vehicle.getId(),
-                            vehicle.getOrientation(),
-                            vehicle.getLength());
-                }
-
+            System.out.printf("%-3s - %-10s - Length: %d%n",
+                    vehicle.getId(),
+                    vehicle.getOrientation(),
+                    vehicle.getLength());
+        }
     }
 
-
+    // Display board
     public void display() {
 
-        // Go through each row
         for (int row = 0; row < rows; row++) {
 
-            // Go through each column
             for (int column = 0; column < columns; column++) {
 
-                // Start with an empty cell
                 String cell = ".";
 
-                // Check all the cars
                 for (int i = 0; i < vehicles.size(); i++) {
 
                     Vehicle vehicle = vehicles.get(i);
 
-                    // If the car is horizontal
                     if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
 
-                        // Find where the car ends
                         int lastColumn = vehicle.getColumn()
                                 + vehicle.getLength() - 1;
 
-                        // Check if the car is in this cell
-                        if (row == vehicle.getRow()
-                                && column >= vehicle.getColumn()
-                                && column <= lastColumn) {
+                        if (row == vehicle.getRow() &&
+                                column >= vehicle.getColumn() &&
+                                column <= lastColumn) {
 
                             cell = vehicle.getId();
                             break;
                         }
 
-                    } else if (vehicle.getOrientation() == Orientation.VERTICAL) {
+                    } else {
 
-                        // If the car is vertical, check the rows
                         int lastRow = vehicle.getRow()
                                 + vehicle.getLength() - 1;
 
-                        // Check if the car is in this cell
-                        if (column == vehicle.getColumn()
-                                && row >= vehicle.getRow()
-                                && row <= lastRow) {
+                        if (column == vehicle.getColumn() &&
+                                row >= vehicle.getRow() &&
+                                row <= lastRow) {
 
                             cell = vehicle.getId();
                             break;
@@ -161,17 +212,19 @@ public class Board {
                     }
                 }
 
-                // Print the car or a dot
                 System.out.print(cell + " ");
             }
 
-            // Go to the next row
             System.out.println();
         }
     }
 
-
+    // Find vehicle by ID
     public Vehicle findVehicle(String id) {
+
+        if (id == null) {
+            return null;
+        }
 
         for (int i = 0; i < vehicles.size(); i++) {
 
@@ -185,17 +238,21 @@ public class Board {
         return null;
     }
 
-    public void moveVehicle(String id, int steps) {
+    // Move vehicle
+    public boolean moveVehicle(String id, int steps) {
 
-        // 1. Find the car
         Vehicle vehicle = findVehicle(id);
 
         if (vehicle == null) {
             System.out.println("Vehicle not found!");
-            return;
+            return false;
         }
 
-        // 2. Calculate the new position
+        if (steps == 0) {
+            System.out.println("Movement must be greater than zero!");
+            return false;
+        }
+
         int newRow = vehicle.getRow();
         int newColumn = vehicle.getColumn();
 
@@ -205,33 +262,61 @@ public class Board {
             newRow += steps;
         }
 
-        // Check if this is the target vehicle
-        boolean isTargetVehicle = vehicle.getId().equals(targetVehicleId);
+        // Identify the player's Hero Car
+        Player player = null;
 
-        // 3. Check boundaries
+        if (humanPlayer != null &&
+                id.equals(humanPlayer.getHeroVehicleId())) {
+
+            player = humanPlayer;
+
+        } else if (machinePlayer != null &&
+                id.equals(machinePlayer.getHeroVehicleId())) {
+
+            player = machinePlayer;
+        }
+
+        // Check whether the vehicle is leaving the board
+        boolean exiting = false;
+
         if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
 
             int lastColumn = newColumn + vehicle.getLength() - 1;
 
-            if (isTargetVehicle && steps > 0) {
+            if (newColumn < 0 || lastColumn >= columns) {
 
-                // Target can change row stop
-                if (newRow != exitRow) {
-                    System.out.println("Wrong exit row!");
-                    return;
+                if (player == null ||
+                        newRow != player.getExitRow() ||
+                        player.getExitRow() != vehicle.getRow()) {
+
+                    System.out.println("Invalid exit!");
+                    return false;
                 }
 
-                // Target can move beyond the right boundary
-                if (newColumn < 0) {
-                    System.out.println("Vehicle is outside!");
-                    return;
-                }
+                // Right exit
+                if (player.getExitColumn() >= columns) {
 
-            } else {
+                    if (steps <= 0 || newColumn < columns) {
+                        System.out.println("Invalid exit!");
+                        return false;
+                    }
 
-                if (newColumn < 0 || lastColumn >= columns) {
-                    System.out.println("Vehicle is outside!");
-                    return;
+                    exiting = true;
+
+                    // Left exit
+                } else if (player.getExitColumn() < 0) {
+
+                    if (steps >= 0 || lastColumn >= 0) {
+                        System.out.println("Invalid exit!");
+                        return false;
+                    }
+
+                    exiting = true;
+
+                } else {
+
+                    System.out.println("Invalid exit!");
+                    return false;
                 }
             }
 
@@ -240,55 +325,12 @@ public class Board {
             int lastRow = newRow + vehicle.getLength() - 1;
 
             if (newRow < 0 || lastRow >= rows) {
-                System.out.println("Vehicle is outside!");
-                return;
+                System.out.println("Vehicle is outside the board!");
+                return false;
             }
         }
 
-        // 4. Check destination collisions
-        for (int k = 0; k < vehicles.size(); k++) {
-
-            Vehicle existingCar = vehicles.get(k);
-
-            if (existingCar.getId().equals(id)) {
-                continue;
-            }
-
-            // Check each cell of the proposed position
-            for (int i = 0; i < vehicle.getLength(); i++) {
-
-                int proposedRow = newRow;
-                int proposedColumn = newColumn;
-
-                if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
-                    proposedColumn += i;
-                } else {
-                    proposedRow += i;
-                }
-
-                // Check each cell of the existing car
-                for (int j = 0; j < existingCar.getLength(); j++) {
-
-                    int existingRow = existingCar.getRow();
-                    int existingColumn = existingCar.getColumn();
-
-                    if (existingCar.getOrientation() == Orientation.HORIZONTAL) {
-                        existingColumn += j;
-                    } else {
-                        existingRow += j;
-                    }
-
-                    if (proposedRow == existingRow &&
-                            proposedColumn == existingColumn) {
-
-                        System.out.println("Car overlaps another car!");
-                        return;
-                    }
-                }
-            }
-        }
-
-        // 5. Check the movement path
+        // Check the movement path
         for (int i = 1; i <= Math.abs(steps); i++) {
 
             int checkRow = vehicle.getRow();
@@ -311,87 +353,312 @@ public class Board {
                 }
             }
 
-            // Check other vehicles for an obstruction
-            for (int k = 0; k < vehicles.size(); k++) {
+            // Check only cells inside the board
+            if (checkRow >= 0 && checkRow < rows &&
+                    checkColumn >= 0 && checkColumn < columns) {
 
-                Vehicle existingCar = vehicles.get(k);
-
-                if (existingCar.getId().equals(id)) {
-                    continue;
-                }
-
-                for (int j = 0; j < existingCar.getLength(); j++) {
-
-                    int existingRow = existingCar.getRow();
-                    int existingColumn = existingCar.getColumn();
-
-                    if (existingCar.getOrientation() == Orientation.HORIZONTAL) {
-                        existingColumn += j;
-                    } else {
-                        existingRow += j;
-                    }
-
-                    if (checkRow == existingRow &&
-                            checkColumn == existingColumn) {
-
-                        System.out.println("Path is blocked!");
-                        return;
-                    }
+                if (isCellOccupied(checkRow, checkColumn, id)) {
+                    System.out.println("Path is blocked!");
+                    return false;
                 }
             }
         }
 
-        // 6. Update the actual position
+        // Update vehicle position
         vehicle.setRow(newRow);
         vehicle.setColumn(newColumn);
 
-        // 7. Check if the player has won
-        if (hasWon()) {
-                System.out.println("GAME OVER! YOU WON!");
-            return;
+        // Check winning condition
+        if (exiting && hasWon(player)) {
+
+            System.out.println(player.getName() + " wins!");
+            return false;
         }
 
         System.out.println("Vehicle moved successfully!");
+        return true;
     }
 
+    // Check whether a particular player has won
+    public boolean hasWon(Player player) {
 
-    public void setTargetVehicle(String id) {
-
-        Vehicle vehicle = findVehicle(id);
-
-        if (vehicle == null) {
-            System.out.println("Vehicle not found!");
-            return;
+        if (player == null) {
+            return false;
         }
 
-        if (vehicle.getOrientation() != Orientation.HORIZONTAL) {
-            System.out.println("Target vehicle must be horizontal!");
-            return;
-        }
-
-        targetVehicleId = id;
-        exitRow = vehicle.getRow();
-
-        System.out.println("Target vehicle selected: " + id);
-    }
-
-
-
-    public boolean hasWon() {
-
-        Vehicle vehicle = findVehicle(targetVehicleId);
+        Vehicle vehicle = findVehicle(player.getHeroVehicleId());
 
         if (vehicle == null) {
             return false;
         }
 
-        if (vehicle.getColumn() >= columns) {
-            return true;
+        if (vehicle.getOrientation() != Orientation.HORIZONTAL) {
+            return false;
+        }
+
+        if (vehicle.getRow() != player.getExitRow()) {
+            return false;
+        }
+
+        // Right exit
+        if (player.getExitColumn() >= columns) {
+            return vehicle.getColumn() >= columns;
+        }
+
+        // Left exit
+        if (player.getExitColumn() < 0) {
+
+            int lastColumn = vehicle.getColumn()
+                    + vehicle.getLength() - 1;
+
+            return lastColumn < 0;
         }
 
         return false;
     }
+
+    // Check whether either player has won
+    public boolean hasWon() {
+
+        return hasWon(humanPlayer) || hasWon(machinePlayer);
+    }
+
+    // Get winner's name
+    public String getWinnerName() {
+
+        if (hasWon(humanPlayer)) {
+            return humanPlayer.getName();
+        }
+
+        if (hasWon(machinePlayer)) {
+            return machinePlayer.getName();
+        }
+
+        return null;
+    }
+
+    // Remove vehicle
+    public void removeVehicle(String id) {
+
+        for (int i = 0; i < vehicles.size(); i++) {
+
+            Vehicle vehicle = vehicles.get(i);
+
+            if (vehicle.getId().equals(id)) {
+
+                // Protect both Hero Cars
+                if ((humanPlayer != null &&
+                        id.equals(humanPlayer.getHeroVehicleId())) ||
+                        (machinePlayer != null &&
+                                id.equals(machinePlayer.getHeroVehicleId()))) {
+
+                    System.out.println("Cannot remove a Hero Car!");
+                    return;
+                }
+
+                vehicles.remove(i);
+
+                System.out.println("Vehicle removed successfully!");
+                return;
+            }
+        }
+
+        System.out.println("Vehicle not found!");
+    }
+
+    // Reset board
+    public void resetBoard() {
+
+        for (int i = 0; i < vehicles.size(); i++) {
+
+            Vehicle vehicle = vehicles.get(i);
+
+            if (vehicle.getId().equals("A")) {
+                vehicle.setRow(2);
+                vehicle.setColumn(2);
+
+            } else if (vehicle.getId().equals("B")) {
+                vehicle.setRow(4);
+                vehicle.setColumn(3);
+
+            } else if (vehicle.getId().equals("C")) {
+                vehicle.setRow(0);
+                vehicle.setColumn(7);
+
+            } else if (vehicle.getId().equals("D")) {
+                vehicle.setRow(4);
+                vehicle.setColumn(7);
+            }
+        }
+
+        System.out.println("Board reset successfully!");
+    }
+
+    // Generate all valid moves
+
+    public ArrayList<Move> getAllValidMoves() {
+
+        ArrayList<Move> validMoves = new ArrayList<>();
+
+        for (int i = 0; i < vehicles.size(); i++) {
+
+            Vehicle vehicle = vehicles.get(i);
+
+            int minSteps;
+            int maxSteps;
+
+            if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
+
+                minSteps = -(vehicle.getColumn() + vehicle.getLength());
+                maxSteps = columns - vehicle.getColumn();
+
+            } else {
+
+                minSteps = -vehicle.getRow();
+                maxSteps = rows - vehicle.getRow() - vehicle.getLength();
+            }
+
+            for (int steps = minSteps; steps <= maxSteps; steps++) {
+
+                if (steps == 0) {
+                    continue;
+                }
+
+                if (isValidMove(vehicle.getId(), steps)) {
+                    validMoves.add(new Move(vehicle.getId(), steps));
+                }
+            }
+        }
+
+        return validMoves;
+    }
+
+
+
+
+    // Check whether a proposed move is valid
+    public boolean isValidMove(String id, int steps) {
+
+        Vehicle vehicle = findVehicle(id);
+
+        if (vehicle == null || steps == 0) {
+            return false;
+        }
+
+        int newRow = vehicle.getRow();
+        int newColumn = vehicle.getColumn();
+
+        if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
+            newColumn += steps;
+        } else {
+            newRow += steps;
+        }
+
+        // Check horizontal boundaries
+        if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
+
+            int lastColumn = newColumn + vehicle.getLength() - 1;
+
+            boolean isHumanHero =
+                    humanPlayer != null &&
+                            id.equals(humanPlayer.getHeroVehicleId());
+
+            boolean isMachineHero =
+                    machinePlayer != null &&
+                            id.equals(machinePlayer.getHeroVehicleId());
+
+            if (newColumn < 0 || lastColumn >= columns) {
+
+                // Only Hero Cars can leave the board
+                if (!isHumanHero && !isMachineHero) {
+                    return false;
+                }
+
+                // Human Hero Car
+                if (isHumanHero) {
+
+                    if (vehicle.getRow() != humanPlayer.getExitRow()) {
+                        return false;
+                    }
+
+                    if (humanPlayer.getExitColumn() >= columns) {
+
+                        if (steps <= 0 || newColumn != columns) {
+                            return false;
+                        }
+
+                    } else {
+
+                        if (steps >= 0 || lastColumn != -1) {
+                            return false;
+                        }
+                    }
+                }
+
+                // Machine Hero Car
+                if (isMachineHero) {
+
+                    if (vehicle.getRow() != machinePlayer.getExitRow()) {
+                        return false;
+                    }
+
+                    if (machinePlayer.getExitColumn() >= columns) {
+
+                        if (steps <= 0 || newColumn != columns) {
+                            return false;
+                        }
+
+                    } else {
+
+                        if (steps >= 0 || lastColumn != -1) {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+        } else {
+
+            // Vertical vehicles cannot leave the board
+            int lastRow = newRow + vehicle.getLength() - 1;
+
+            if (newRow < 0 || lastRow >= rows) {
+                return false;
+            }
+        }
+
+        // Check every cell along the movement path
+        for (int i = 1; i <= Math.abs(steps); i++) {
+
+            int checkRow = vehicle.getRow();
+            int checkColumn = vehicle.getColumn();
+
+            if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
+
+                if (steps > 0) {
+                    checkColumn += vehicle.getLength() - 1 + i;
+                } else {
+                    checkColumn -= i;
+                }
+
+            } else {
+
+                if (steps > 0) {
+                    checkRow += vehicle.getLength() - 1 + i;
+                } else {
+                    checkRow -= i;
+                }
+            }
+
+            if (checkRow >= 0 && checkRow < rows &&
+                    checkColumn >= 0 && checkColumn < columns) {
+
+                if (isCellOccupied(checkRow, checkColumn, id)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
 }
-
-
-

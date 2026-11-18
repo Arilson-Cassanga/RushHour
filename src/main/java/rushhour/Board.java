@@ -372,7 +372,7 @@ public class Board {
         if (exiting && hasWon(player)) {
 
             System.out.println(player.getName() + " wins!");
-            return false;
+            return true;
         }
 
         System.out.println("Vehicle moved successfully!");

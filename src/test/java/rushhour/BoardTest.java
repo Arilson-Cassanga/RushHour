@@ -186,4 +186,136 @@ public class BoardTest {
         }
     }
 
+    @Test
+    public void testAddValidVehicle() {
+
+        Board board = new Board(6, 12);
+
+        Vehicle vehicle = new Vehicle(
+                "A", 2, 2, 2, Orientation.HORIZONTAL
+        );
+
+        board.addVehicle(vehicle);
+
+        assertNotNull(board.findVehicle("A"));
+    }
+
+    @Test
+    public void testAddDuplicateVehicleId() {
+
+        Board board = new Board(6, 12);
+
+        Vehicle first = new Vehicle(
+                "A", 2, 2, 2, Orientation.HORIZONTAL
+        );
+
+        Vehicle second = new Vehicle(
+                "A", 4, 2, 2, Orientation.HORIZONTAL
+        );
+
+        board.addVehicle(first);
+        board.addVehicle(second);
+
+        assertNotNull(board.findVehicle("A"));
+        assertEquals(1, board.getVehicleCount());
+    }
+
+    @Test
+    public void testAddVehicleOutsideBoard() {
+
+        Board board = new Board(6, 12);
+
+        Vehicle vehicle = new Vehicle(
+                "A", 2, 11, 2, Orientation.HORIZONTAL
+        );
+
+        board.addVehicle(vehicle);
+
+        assertNull(board.findVehicle("A"));
+    }
+
+    @Test
+    public void testAddOverlappingVehicle() {
+
+        Board board = new Board(6, 12);
+
+        Vehicle first = new Vehicle(
+                "A", 2, 2, 2, Orientation.HORIZONTAL
+        );
+
+        Vehicle second = new Vehicle(
+                "B", 2, 3, 2, Orientation.HORIZONTAL
+        );
+
+        board.addVehicle(first);
+        board.addVehicle(second);
+
+        assertNotNull(board.findVehicle("A"));
+        assertNull(board.findVehicle("B"));
+    }
+
+    @Test
+    public void testRemoveNormalVehicle() {
+
+        Board board = new Board(6, 12);
+
+        Vehicle vehicle = new Vehicle(
+                "C", 1, 2, 2, Orientation.VERTICAL
+        );
+
+        board.addVehicle(vehicle);
+        board.removeVehicle("C");
+
+        assertNull(board.findVehicle("C"));
+    }
+
+    @Test
+    public void testCannotRemoveHumanHeroCar() {
+
+        Board board = new Board(6, 12);
+
+        board.setPlayers(
+                new Player("Human", "A", 2, 12),
+                new Player("Machine", "B", 4, -1)
+        );
+
+        board.addVehicle(new Vehicle(
+                "A", 2, 2, 2, Orientation.HORIZONTAL
+        ));
+
+        board.removeVehicle("A");
+
+        assertNotNull(board.findVehicle("A"));
+    }
+
+    @Test
+    public void testCannotRemoveMachineHeroCar() {
+
+        Board board = new Board(6, 12);
+
+        board.setPlayers(
+                new Player("Human", "A", 2, 12),
+                new Player("Machine", "B", 4, -1)
+        );
+
+        board.addVehicle(new Vehicle(
+                "B", 4, 3, 2, Orientation.HORIZONTAL
+        ));
+
+        board.removeVehicle("B");
+
+        assertNotNull(board.findVehicle("B"));
+    }
+
+    @Test
+    public void testRemoveNonexistentVehicle() {
+
+        Board board = new Board(6, 12);
+
+        board.removeVehicle("X");
+
+        assertNull(board.findVehicle("X"));
+    }
+
+
 }

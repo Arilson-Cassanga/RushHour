@@ -31,24 +31,29 @@ public class Board {
     }
 
     // Add vehicle
+
     public void addVehicle(Vehicle vehicle) {
 
+        // Check if vehicle is null
         if (vehicle == null) {
             System.out.println("Invalid vehicle!");
             return;
         }
 
+        // Check vehicle ID
         if (vehicle.getId() == null ||
                 vehicle.getId().trim().isEmpty()) {
             System.out.println("Vehicle ID cannot be empty!");
             return;
         }
 
+        // Check vehicle length
         if (vehicle.getLength() < 2) {
             System.out.println("Vehicle length must be at least 2!");
             return;
         }
 
+        // Check orientation
         if (vehicle.getOrientation() == null) {
             System.out.println("Invalid vehicle orientation!");
             return;
@@ -57,9 +62,9 @@ public class Board {
         // Check duplicate IDs
         for (int i = 0; i < vehicles.size(); i++) {
 
-            Vehicle existingCar = vehicles.get(i);
+            Vehicle existingVehicle = vehicles.get(i);
 
-            if (vehicle.getId().equals(existingCar.getId())) {
+            if (vehicle.getId().equals(existingVehicle.getId())) {
                 System.out.println("Vehicle ID already exists!");
                 return;
             }
@@ -78,20 +83,14 @@ public class Board {
         // Check vehicle boundaries
         if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
 
-            int lastColumn = vehicle.getColumn()
-                    + vehicle.getLength() - 1;
-
-            if (lastColumn >= columns) {
+            if (vehicle.getLength() > columns - vehicle.getColumn()) {
                 System.out.println("Car is outside the board!");
                 return;
             }
 
         } else {
 
-            int lastRow = vehicle.getRow()
-                    + vehicle.getLength() - 1;
-
-            if (lastRow >= rows) {
+            if (vehicle.getLength() > rows - vehicle.getRow()) {
                 System.out.println("Car is outside the board!");
                 return;
             }
@@ -104,9 +103,9 @@ public class Board {
             int newColumn = vehicle.getColumn();
 
             if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
-                newColumn += i;
+                newColumn = newColumn + i;
             } else {
-                newRow += i;
+                newRow = newRow + i;
             }
 
             if (isCellOccupied(newRow, newColumn, null)) {
@@ -115,10 +114,12 @@ public class Board {
             }
         }
 
+        // Add vehicle to the board
         vehicles.add(vehicle);
 
         System.out.println("Vehicle added successfully!");
     }
+
 
     // Check whether a cell is occupied
     private boolean isCellOccupied(int row, int column, String ignoredId) {
@@ -440,6 +441,13 @@ public class Board {
     // Remove vehicle
     public void removeVehicle(String id) {
 
+        // Check vehicle ID
+        if (id == null || id.trim().isEmpty()) {
+            System.out.println("Vehicle ID cannot be empty!");
+            return;
+        }
+
+        // Find vehicle
         for (int i = 0; i < vehicles.size(); i++) {
 
             Vehicle vehicle = vehicles.get(i);
@@ -448,14 +456,15 @@ public class Board {
 
                 // Protect both Hero Cars
                 if ((humanPlayer != null &&
-                        id.equals(humanPlayer.getHeroVehicleId())) ||
+                        vehicle.getId().equals(humanPlayer.getHeroVehicleId())) ||
                         (machinePlayer != null &&
-                                id.equals(machinePlayer.getHeroVehicleId()))) {
+                                vehicle.getId().equals(machinePlayer.getHeroVehicleId()))) {
 
                     System.out.println("Cannot remove a Hero Car!");
                     return;
                 }
 
+                // Remove vehicle
                 vehicles.remove(i);
 
                 System.out.println("Vehicle removed successfully!");
@@ -465,6 +474,9 @@ public class Board {
 
         System.out.println("Vehicle not found!");
     }
+
+
+
 
     // Reset board
     public void resetBoard() {

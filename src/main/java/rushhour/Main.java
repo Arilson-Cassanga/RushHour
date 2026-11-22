@@ -284,20 +284,23 @@ public class Main {
 
                 String orientationInput = scanner.nextLine().trim().toUpperCase();
 
+                Orientation orientation;
+
                 try {
-
-                    Orientation orientation = Orientation.valueOf(orientationInput);
-
-                    Vehicle vehicle = new Vehicle(
-                            id, row, column, length, orientation
-                    );
-
-                    board.addVehicle(vehicle);
+                    orientation = Orientation.valueOf(orientationInput);
 
                 } catch (IllegalArgumentException e) {
-
                     System.out.println("Invalid orientation!");
+                    continue;
                 }
+
+                Vehicle vehicle = new Vehicle(
+                        id, row, column, length, orientation
+                );
+
+                board.addVehicle(vehicle);
+
+
 
             } else if (choice == 2) {
 

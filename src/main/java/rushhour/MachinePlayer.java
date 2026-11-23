@@ -1,31 +1,18 @@
-package rushhour;
 
-import java.util.ArrayList;
-import java.util.Random;
+package rushhour;
 
 public class MachinePlayer {
 
-    private Random random;
+    private MoveSelectionStrategy strategy;
 
     public MachinePlayer() {
-        random = new Random();
+        strategy = new RandomMoveSelectionStrategy();
     }
 
-    // Generate all valid moves and select one randomly
     public Move chooseMove(Board board) {
-
-        ArrayList<Move> validMoves = board.getAllValidMoves();
-
-        if (validMoves.isEmpty()) {
-            return null;
-        }
-
-        int index = random.nextInt(validMoves.size());
-
-        return validMoves.get(index);
+        return strategy.chooseMove(board);
     }
 
-    // Execute the selected move
     public void makeMove(Board board) {
 
         Move move = chooseMove(board);
@@ -42,3 +29,4 @@ public class MachinePlayer {
         board.moveVehicle(move.getVehicleId(), move.getSteps());
     }
 }
+

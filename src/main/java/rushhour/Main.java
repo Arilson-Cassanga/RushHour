@@ -1,4 +1,3 @@
-
 package rushhour;
 
 import java.util.Scanner;
@@ -7,34 +6,64 @@ public class Main {
 
     public static void main(String[] args) {
 
+        // Test database connection
+        try {
+            java.sql.Connection connection =
+                    DatabaseConnection.getConnection();
+
+            System.out.println("Connected to RushHour database!");
+
+            connection.close();
+
+        } catch (java.sql.SQLException e) {
+            System.out.println("Database connection failed!");
+            e.printStackTrace();
+        }
+
         Scanner scanner = new Scanner(System.in);
 
         // Create players
         Player human = new Player("Human", "A", 2, 12);
         Player machine = new Player("Machine", "B", 4, -1);
 
-        // Create the board
+        // Create board
         Board board = new Board(6, 12);
 
-        // Create vehicles
-        Vehicle carA = new Vehicle("A", 2, 2, 2, Orientation.HORIZONTAL);
-        Vehicle carB = new Vehicle("B", 4, 3, 2, Orientation.HORIZONTAL);
-        Vehicle carC = new Vehicle("C", 0, 7, 2, Orientation.VERTICAL);
-        Vehicle carD = new Vehicle("D", 4, 7, 2, Orientation.HORIZONTAL);
-
-        // Add vehicles to the board
-        board.addVehicle(carA);
-        board.addVehicle(carB);
-        board.addVehicle(carC);
-        board.addVehicle(carD);
-
-        // Connect players to the board
+        // Connect players to board
         board.setPlayers(human, machine);
 
-        // Display initial board
+        // Load default board configuration
+        boolean loaded = board.loadBoard("boards/default.txt");
+
+        // Create default board if loading fails
+        if (!loaded) {
+
+            System.out.println("Loading default board configuration...");
+
+            Vehicle carA = new Vehicle(
+                    "A", 2, 2, 2, Orientation.HORIZONTAL);
+
+            Vehicle carB = new Vehicle(
+                    "B", 4, 3, 2, Orientation.HORIZONTAL);
+
+            Vehicle carC = new Vehicle(
+                    "C", 0, 7, 2, Orientation.VERTICAL);
+
+            Vehicle carD = new Vehicle(
+                    "D", 4, 7, 2, Orientation.HORIZONTAL);
+
+            board.addVehicle(carA);
+            board.addVehicle(carB);
+            board.addVehicle(carC);
+            board.addVehicle(carD);
+        }
+
+        // Save initial board configuration
+        board.saveStartingConfiguration();
+
         board.display();
 
-        // Display menu
+        // Main menu
         int choice = 0;
 
         while (choice != 4) {
@@ -47,7 +76,7 @@ public class Main {
 
             } else if (choice == 2) {
 
-                boardEditor(board, scanner);
+                board = boardEditor(board, scanner);
 
             } else if (choice == 3) {
 
@@ -93,7 +122,8 @@ public class Main {
                 return 4;
 
             } else {
-                System.out.println("Invalid option! Please choose 1, 2, 3 or 4.");
+                System.out.println(
+                        "Invalid option! Please choose 1, 2, 3 or 4.");
             }
         }
     }
@@ -119,10 +149,9 @@ public class Main {
     }
 
     // Play game
-
-
     public static void playGame(Board board, Scanner scanner) {
 
+        // Restore the starting board before a new game
         board.resetBoard();
 
         MachinePlayer machine = new MachinePlayer();
@@ -137,7 +166,6 @@ public class Main {
             String id;
             Vehicle vehicle;
 
-            // Keep asking until a valid vehicle ID is entered
             while (true) {
 
                 System.out.print("Enter vehicle ID (or Q to quit): ");
@@ -151,7 +179,6 @@ public class Main {
 
                 if (vehicle == null) {
                     System.out.println("Vehicle not found! Try again.");
-                    System.out.println();
                     continue;
                 }
 
@@ -163,7 +190,16 @@ public class Main {
             }
 
             System.out.print("Enter movement steps: ");
-            int steps = Integer.parseInt(scanner.nextLine());
+
+            int steps;
+
+            try {
+                steps = Integer.parseInt(scanner.nextLine());
+
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number!");
+                continue;
+            }
 
             boolean moved = board.moveVehicle(id, steps);
 
@@ -189,19 +225,12 @@ public class Main {
         }
     }
 
-
-
-
-
-
-
-
     // Board editor
-    public static void boardEditor(Board board, Scanner scanner) {
+    public static Board boardEditor(Board board, Scanner scanner) {
 
         int choice = 0;
 
-        while (choice != 3) {
+        while (choice != 5) {
 
             System.out.println("\n======================");
             System.out.println("      BOARD EDITOR");
@@ -209,7 +238,11 @@ public class Main {
 
             System.out.println("1. Add Vehicle");
             System.out.println("2. Remove Vehicle");
-            System.out.println("3. Return to Main Menu");
+            System.out.println("3. Save Board to File");
+            System.out.println("4. Load Board from File");
+            System.out.println("5. Return to Main Menu");
+            System.out.println("6. Save Board to Database");
+            System.out.println("7. Load Board from Database");
 
             System.out.print("\nChoose an option: ");
 
@@ -219,7 +252,6 @@ public class Main {
                 choice = Integer.parseInt(input);
 
             } catch (NumberFormatException e) {
-
                 System.out.println("Please enter a valid number!");
                 continue;
             }
@@ -235,7 +267,6 @@ public class Main {
                     continue;
                 }
 
-                // Check duplicate ID
                 if (board.findVehicle(id) != null) {
                     System.out.println("Vehicle ID already exists!");
                     continue;
@@ -249,7 +280,6 @@ public class Main {
                     row = Integer.parseInt(scanner.nextLine());
 
                 } catch (NumberFormatException e) {
-
                     System.out.println("Invalid row!");
                     continue;
                 }
@@ -262,7 +292,6 @@ public class Main {
                     column = Integer.parseInt(scanner.nextLine());
 
                 } catch (NumberFormatException e) {
-
                     System.out.println("Invalid column!");
                     continue;
                 }
@@ -275,14 +304,15 @@ public class Main {
                     length = Integer.parseInt(scanner.nextLine());
 
                 } catch (NumberFormatException e) {
-
                     System.out.println("Invalid length!");
                     continue;
                 }
 
-                System.out.print("Enter orientation (HORIZONTAL/VERTICAL): ");
+                System.out.print(
+                        "Enter orientation (HORIZONTAL/VERTICAL): ");
 
-                String orientationInput = scanner.nextLine().trim().toUpperCase();
+                String orientationInput =
+                        scanner.nextLine().trim().toUpperCase();
 
                 Orientation orientation;
 
@@ -295,12 +325,9 @@ public class Main {
                 }
 
                 Vehicle vehicle = new Vehicle(
-                        id, row, column, length, orientation
-                );
+                        id, row, column, length, orientation);
 
                 board.addVehicle(vehicle);
-
-
 
             } else if (choice == 2) {
 
@@ -313,14 +340,77 @@ public class Main {
 
             } else if (choice == 3) {
 
-                System.out.println("Returning to main menu...");
+                // Save board to file
+                board.saveBoard("boards/custom-board.txt");
+
+            } else if (choice == 4) {
+
+                // Load board from file
+                board.loadBoard("boards/custom-board.txt");
+
+            } else if (choice == 5) {
+
+                // Save current board as starting configuration
+                board.saveStartingConfiguration();
+
+                System.out.println("Returning to Main Menu...");
+
+            } else if (choice == 6) {
+
+                // Save board to PostgreSQL
+                BoardRepository repository = new BoardRepository();
+
+                try {
+                    int id = repository.saveBoard(board, "Custom Board");
+
+                    System.out.println(
+                            "Board saved to database! ID: " + id);
+
+                } catch (java.sql.SQLException e) {
+                    System.out.println("Could not save board!");
+                    e.printStackTrace();
+                }
+
+            } else if (choice == 7) {
+
+                // Load board from PostgreSQL
+                System.out.print("Enter configuration ID: ");
+
+                int id;
+
+                try {
+                    id = Integer.parseInt(scanner.nextLine());
+
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid configuration ID!");
+                    continue;
+                }
+
+                BoardRepository repository = new BoardRepository();
+
+                try {
+                    Board loadedBoard = repository.loadBoard(id);
+
+                    if (loadedBoard != null) {
+                        board = loadedBoard;
+
+                        System.out.println(
+                                "Database board loaded successfully!");
+
+                        board.display();
+                    }
+
+                } catch (java.sql.SQLException e) {
+                    System.out.println("Could not load board from database!");
+                    e.printStackTrace();
+                }
 
             } else {
 
                 System.out.println("Invalid option!");
             }
 
-            if (choice != 3) {
+            if (choice != 5) {
 
                 System.out.println("\nCurrent board:");
                 board.display();
@@ -329,6 +419,8 @@ public class Main {
                 board.showVehicleIds();
             }
         }
+
+        return board;
     }
 }
 

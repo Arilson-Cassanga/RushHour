@@ -1,6 +1,8 @@
-
 package rushhour;
-
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.File;
+import java.util.Scanner;
 import java.util.ArrayList;
 
 public class Board {
@@ -8,14 +10,37 @@ public class Board {
     private int rows;
     private int columns;
     private ArrayList<Vehicle> vehicles;
-
     private Player humanPlayer;
     private Player machinePlayer;
+    private ArrayList<Vehicle> startingVehicles;
 
+    // Constructor
     public Board(int rows, int columns) {
+
         this.rows = rows;
         this.columns = columns;
         this.vehicles = new ArrayList<>();
+        this.startingVehicles = new ArrayList<>();
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public int getColumns() {
+        return columns;
+    }
+
+    public ArrayList<Vehicle> getVehicles() {
+        return new ArrayList<>(vehicles);
+    }
+
+    public Player getHumanPlayer() {
+        return humanPlayer;
+    }
+
+    public Player getMachinePlayer() {
+        return machinePlayer;
     }
 
     // Configure both players
@@ -31,29 +56,24 @@ public class Board {
     }
 
     // Add vehicle
-
     public void addVehicle(Vehicle vehicle) {
 
-        // Check if vehicle is null
         if (vehicle == null) {
             System.out.println("Invalid vehicle!");
             return;
         }
 
-        // Check vehicle ID
         if (vehicle.getId() == null ||
                 vehicle.getId().trim().isEmpty()) {
             System.out.println("Vehicle ID cannot be empty!");
             return;
         }
 
-        // Check vehicle length
         if (vehicle.getLength() < 2) {
             System.out.println("Vehicle length must be at least 2!");
             return;
         }
 
-        // Check orientation
         if (vehicle.getOrientation() == null) {
             System.out.println("Invalid vehicle orientation!");
             return;
@@ -114,12 +134,10 @@ public class Board {
             }
         }
 
-        // Add vehicle to the board
         vehicles.add(vehicle);
 
         System.out.println("Vehicle added successfully!");
     }
-
 
     // Check whether a cell is occupied
     private boolean isCellOccupied(int row, int column, String ignoredId) {
@@ -297,7 +315,7 @@ public class Board {
                 // Right exit
                 if (player.getExitColumn() >= columns) {
 
-                    if (steps <= 0 || newColumn < columns) {
+                    if (steps <= 0 || newColumn != columns) {
                         System.out.println("Invalid exit!");
                         return false;
                     }
@@ -307,7 +325,7 @@ public class Board {
                     // Left exit
                 } else if (player.getExitColumn() < 0) {
 
-                    if (steps >= 0 || lastColumn >= 0) {
+                    if (steps >= 0 || lastColumn != -1) {
                         System.out.println("Invalid exit!");
                         return false;
                     }
@@ -380,6 +398,7 @@ public class Board {
         return true;
     }
 
+
     // Check whether a particular player has won
     public boolean hasWon(Player player) {
 
@@ -441,13 +460,11 @@ public class Board {
     // Remove vehicle
     public void removeVehicle(String id) {
 
-        // Check vehicle ID
         if (id == null || id.trim().isEmpty()) {
             System.out.println("Vehicle ID cannot be empty!");
             return;
         }
 
-        // Find vehicle
         for (int i = 0; i < vehicles.size(); i++) {
 
             Vehicle vehicle = vehicles.get(i);
@@ -464,7 +481,6 @@ public class Board {
                     return;
                 }
 
-                // Remove vehicle
                 vehicles.remove(i);
 
                 System.out.println("Vehicle removed successfully!");
@@ -475,39 +491,60 @@ public class Board {
         System.out.println("Vehicle not found!");
     }
 
+    // Save starting configuration
+    public void saveStartingConfiguration() {
 
-
-
-    // Reset board
-    public void resetBoard() {
+        startingVehicles.clear();
 
         for (int i = 0; i < vehicles.size(); i++) {
 
             Vehicle vehicle = vehicles.get(i);
 
-            if (vehicle.getId().equals("A")) {
-                vehicle.setRow(2);
-                vehicle.setColumn(2);
+            Vehicle copy = new Vehicle(
+                    vehicle.getId(),
+                    vehicle.getRow(),
+                    vehicle.getColumn(),
+                    vehicle.getLength(),
+                    vehicle.getOrientation()
+            );
 
-            } else if (vehicle.getId().equals("B")) {
-                vehicle.setRow(4);
-                vehicle.setColumn(3);
+            startingVehicles.add(copy);
+        }
 
-            } else if (vehicle.getId().equals("C")) {
-                vehicle.setRow(0);
-                vehicle.setColumn(7);
+        System.out.println("Starting configuration saved!");
+    }
 
-            } else if (vehicle.getId().equals("D")) {
-                vehicle.setRow(4);
-                vehicle.setColumn(7);
-            }
+    // Reset board
+    public void resetBoard() {
+
+        if (startingVehicles.isEmpty()) {
+            System.out.println("No starting configuration available!");
+            return;
+        }
+
+        // Clear current vehicles
+        vehicles.clear();
+
+        // Restore original vehicle positions
+        for (int i = 0; i < startingVehicles.size(); i++) {
+
+            Vehicle original = startingVehicles.get(i);
+
+            Vehicle copy = new Vehicle(
+                    original.getId(),
+                    original.getRow(),
+                    original.getColumn(),
+                    original.getLength(),
+                    original.getOrientation()
+            );
+
+            vehicles.add(copy);
         }
 
         System.out.println("Board reset successfully!");
     }
 
     // Generate all valid moves
-
     public ArrayList<Move> getAllValidMoves() {
 
         ArrayList<Move> validMoves = new ArrayList<>();
@@ -545,9 +582,6 @@ public class Board {
         return validMoves;
     }
 
-
-
-
     // Check whether a proposed move is valid
     public boolean isValidMove(String id, int steps) {
 
@@ -581,7 +615,6 @@ public class Board {
 
             if (newColumn < 0 || lastColumn >= columns) {
 
-                // Only Hero Cars can leave the board
                 if (!isHumanHero && !isMachineHero) {
                     return false;
                 }
@@ -673,4 +706,114 @@ public class Board {
 
         return true;
     }
+
+    // Save board to file
+    public void saveBoard(String fileName) {
+
+        try {
+
+            FileWriter writer = new FileWriter(fileName);
+
+            for (int i = 0; i < vehicles.size(); i++) {
+
+                Vehicle vehicle = vehicles.get(i);
+
+                writer.write(
+                        vehicle.getId() + "," +
+                                vehicle.getRow() + "," +
+                                vehicle.getColumn() + "," +
+                                vehicle.getLength() + "," +
+                                vehicle.getOrientation()
+                );
+
+                writer.write("\n");
+            }
+
+            writer.close();
+
+            System.out.println("Board saved successfully!");
+
+        } catch (IOException e) {
+
+            System.out.println("Error saving board!");
+        }
+    }
+
+    // Load board from file
+    public boolean loadBoard(String fileName) {
+
+        ArrayList<Vehicle> loadedVehicles = new ArrayList<>();
+        Board temporaryBoard = new Board(rows, columns);
+
+        try {
+
+            File file = new File(fileName);
+            Scanner scanner = new Scanner(file);
+
+            while (scanner.hasNextLine()) {
+
+                String line = scanner.nextLine().trim();
+
+                if (line.isEmpty()) {
+                    continue;
+                }
+
+                String[] data = line.split(",");
+
+                if (data.length != 5) {
+                    System.out.println("Invalid board file!");
+                    scanner.close();
+                    return false;
+                }
+
+                String id = data[0].trim();
+                int row = Integer.parseInt(data[1].trim());
+                int column = Integer.parseInt(data[2].trim());
+                int length = Integer.parseInt(data[3].trim());
+
+                Orientation orientation =
+                        Orientation.valueOf(data[4].trim());
+
+                Vehicle vehicle = new Vehicle(
+                        id, row, column, length, orientation
+                );
+
+                int oldCount = temporaryBoard.getVehicleCount();
+
+                temporaryBoard.addVehicle(vehicle);
+
+                if (temporaryBoard.getVehicleCount() == oldCount) {
+                    System.out.println("Invalid vehicle in board file!");
+                    scanner.close();
+                    return false;
+                }
+
+                loadedVehicles.add(vehicle);
+            }
+
+            scanner.close();
+
+            if (loadedVehicles.isEmpty()) {
+                System.out.println("Board file is empty!");
+                return false;
+            }
+
+            // Replace current board after successful validation
+            vehicles.clear();
+            vehicles.addAll(loadedVehicles);
+
+            // Save the newly loaded starting configuration
+            saveStartingConfiguration();
+
+            System.out.println("Board loaded successfully!");
+
+            return true;
+
+        } catch (IOException | IllegalArgumentException e) {
+
+            System.out.println("Error loading board file!");
+            return false;
+        }
+    }
 }
+

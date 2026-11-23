@@ -47,9 +47,15 @@ public class BoardRepository {
                     statement.setInt(9,
                             board.getMachinePlayer().getExitColumn());
 
-                    statement.executeUpdate();
+                    int insertedRows = statement.executeUpdate();
+
+                    if (insertedRows != 1) {
+                        throw new SQLException(
+                                "Could not save board configuration!");
+                    }
 
                     try (ResultSet result = statement.getGeneratedKeys()) {
+
                         if (result.next()) {
                             configurationId = result.getInt(1);
                         } else {
@@ -77,7 +83,12 @@ public class BoardRepository {
                         statement.setString(6,
                                 vehicle.getOrientation().toString());
 
-                        statement.executeUpdate();
+                        int insertedRows = statement.executeUpdate();
+
+                        if (insertedRows != 1) {
+                            throw new SQLException(
+                                    "Could not save vehicle!");
+                        }
                     }
                 }
 
@@ -95,21 +106,25 @@ public class BoardRepository {
     // Load a board configuration from the database
     public Board loadBoard(int configurationId) throws SQLException {
 
-        String sql = "SELECT * FROM board_configurations " +
-                "WHERE configuration_id = ?";
+        String sql = "SELECT rows, columns, " +
+                "human_hero_vehicle_id, human_exit_row, human_exit_column, " +
+                "machine_hero_vehicle_id, machine_exit_row, machine_exit_column " +
+                "FROM board_configurations WHERE configuration_id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection()) {
 
             Board board;
 
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            try (PreparedStatement statement =
+                         connection.prepareStatement(sql)) {
 
                 statement.setInt(1, configurationId);
 
                 try (ResultSet result = statement.executeQuery()) {
 
                     if (!result.next()) {
-                        System.out.println("Board configuration not found!");
+                        System.out.println(
+                                "Board configuration not found!");
                         return null;
                     }
 
@@ -135,8 +150,9 @@ public class BoardRepository {
                 }
             }
 
-            String vehicleSql = "SELECT * FROM board_vehicles " +
-                    "WHERE configuration_id = ?";
+            String vehicleSql = "SELECT vehicle_id, vehicle_row, " +
+                    "vehicle_column, vehicle_length, orientation " +
+                    "FROM board_vehicles WHERE configuration_id = ?";
 
             try (PreparedStatement statement =
                          connection.prepareStatement(vehicleSql)) {

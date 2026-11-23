@@ -1,6 +1,7 @@
 package rushhour;
 
 import java.util.Scanner;
+import java.sql.Timestamp;
 
 public class Main {
 
@@ -149,10 +150,31 @@ public class Main {
     }
 
     // Play game
+
+    // Play game
     public static void playGame(Board board, Scanner scanner) {
 
         // Restore the starting board before a new game
         board.resetBoard();
+
+        // Record game starting time
+        Timestamp startedAt =
+                new Timestamp(System.currentTimeMillis());
+
+        // Save the starting board configuration
+        BoardRepository boardRepository = new BoardRepository();
+
+        int configurationId = -1;
+
+        try {
+            configurationId =
+                    boardRepository.saveBoard(board, "Game Board");
+
+            System.out.println("Game configuration saved!");
+        } catch (java.sql.SQLException e) {
+            System.out.println("Could not save game configuration!");
+            e.printStackTrace();
+        }
 
         MachinePlayer machine = new MachinePlayer();
 
@@ -220,8 +242,35 @@ public class Main {
             }
         }
 
+        // Save game result if a player has won
         if (board.hasWon()) {
-            System.out.println("\nWinner: " + board.getWinnerName());
+
+            String winner = board.getWinnerName();
+
+            System.out.println("\nWinner: " + winner);
+
+            if (configurationId != -1) {
+
+                Timestamp finishedAt =
+                        new Timestamp(System.currentTimeMillis());
+
+                GameRepository gameRepository = new GameRepository();
+
+                try {
+                    gameRepository.saveGame(
+                            configurationId,
+                            "Human",
+                            "Machine",
+                            winner.toUpperCase(),
+                            startedAt,
+                            finishedAt
+                    );
+
+                } catch (java.sql.SQLException e) {
+                    System.out.println("Could not save game history!");
+                    e.printStackTrace();
+                }
+            }
         }
     }
 

@@ -1,4 +1,3 @@
-
 package rushhour;
 
 import java.util.ArrayList;
@@ -6,7 +5,7 @@ import java.util.Random;
 
 public class RandomMoveSelectionStrategy implements MoveSelectionStrategy {
 
-    private Random random;
+    private final Random random;
 
     public RandomMoveSelectionStrategy() {
         random = new Random();

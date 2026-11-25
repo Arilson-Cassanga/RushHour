@@ -1,20 +1,19 @@
+
 package rushhour;
 
-import java.util.Scanner;
 import java.sql.Timestamp;
+import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
 
         // Test database connection
-        try {
-            java.sql.Connection connection =
-                    DatabaseConnection.getConnection();
+        try (java.sql.Connection connection =
+                     DatabaseConnection.getConnection()) {
 
-            System.out.println("Connected to RushHour database!");
-
-            connection.close();
+            //for test
+            //System.out.println("Connected to RushHour database!");
 
         } catch (java.sql.SQLException e) {
             System.out.println("Database connection failed!");
@@ -150,8 +149,6 @@ public class Main {
     }
 
     // Play game
-
-    // Play game
     public static void playGame(Board board, Scanner scanner) {
 
         // Restore the starting board before a new game
@@ -164,16 +161,18 @@ public class Main {
         // Save the starting board configuration
         BoardRepository boardRepository = new BoardRepository();
 
-        int configurationId = -1;
+        int configurationId;
 
         try {
             configurationId =
                     boardRepository.saveBoard(board, "Game Board");
 
             System.out.println("Game configuration saved!");
+
         } catch (java.sql.SQLException e) {
             System.out.println("Could not save game configuration!");
             e.printStackTrace();
+            return;
         }
 
         MachinePlayer machine = new MachinePlayer();
@@ -249,27 +248,24 @@ public class Main {
 
             System.out.println("\nWinner: " + winner);
 
-            if (configurationId != -1) {
+            Timestamp finishedAt =
+                    new Timestamp(System.currentTimeMillis());
 
-                Timestamp finishedAt =
-                        new Timestamp(System.currentTimeMillis());
+            GameRepository gameRepository = new GameRepository();
 
-                GameRepository gameRepository = new GameRepository();
+            try {
+                gameRepository.saveGame(
+                        configurationId,
+                        "Human",
+                        "Machine",
+                        winner.toUpperCase(),
+                        startedAt,
+                        finishedAt
+                );
 
-                try {
-                    gameRepository.saveGame(
-                            configurationId,
-                            "Human",
-                            "Machine",
-                            winner.toUpperCase(),
-                            startedAt,
-                            finishedAt
-                    );
-
-                } catch (java.sql.SQLException e) {
-                    System.out.println("Could not save game history!");
-                    e.printStackTrace();
-                }
+            } catch (java.sql.SQLException e) {
+                System.out.println("Could not save game history!");
+                e.printStackTrace();
             }
         }
     }
@@ -391,11 +387,16 @@ public class Main {
 
                 // Save board to file
                 board.saveBoard("boards/custom-board.txt");
+                System.out.println("Board save operation completed.");
 
             } else if (choice == 4) {
 
                 // Load board from file
-                board.loadBoard("boards/custom-board.txt");
+                boolean loaded = board.loadBoard("boards/custom-board.txt");
+
+                if (loaded) {
+                    System.out.println("Board loaded successfully!");
+                }
 
             } else if (choice == 5) {
 
@@ -472,4 +473,3 @@ public class Main {
         return board;
     }
 }
-

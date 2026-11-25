@@ -16,6 +16,37 @@ public class GameRepository {
                          Timestamp startedAt,
                          Timestamp finishedAt) throws SQLException {
 
+        // Validate game information
+        if (configurationId <= 0) {
+            throw new IllegalArgumentException(
+                    "Invalid configuration ID!");
+        }
+
+        if (humanPlayer == null || humanPlayer.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Human player name cannot be empty!");
+        }
+
+        if (machinePlayer == null || machinePlayer.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Machine player name cannot be empty!");
+        }
+
+        if (!"HUMAN".equals(winner) && !"MACHINE".equals(winner)) {
+            throw new IllegalArgumentException(
+                    "Invalid game winner!");
+        }
+
+        if (startedAt == null || finishedAt == null) {
+            throw new IllegalArgumentException(
+                    "Game timestamps cannot be null!");
+        }
+
+        if (finishedAt.before(startedAt)) {
+            throw new IllegalArgumentException(
+                    "Finish time cannot be before start time!");
+        }
+
         String sql = "INSERT INTO games " +
                 "(configuration_id, human_player, machine_player, " +
                 "winner, started_at, finished_at) " +
@@ -31,7 +62,12 @@ public class GameRepository {
             statement.setTimestamp(5, startedAt);
             statement.setTimestamp(6, finishedAt);
 
-            statement.executeUpdate();
+            int insertedRows = statement.executeUpdate();
+
+            if (insertedRows != 1) {
+                throw new SQLException(
+                        "Could not save game history!");
+            }
 
             System.out.println("Game history saved successfully!");
         }

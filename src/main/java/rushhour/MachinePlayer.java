@@ -3,7 +3,7 @@ package rushhour;
 
 public class MachinePlayer {
 
-    private MoveSelectionStrategy strategy;
+    private final MoveSelectionStrategy strategy;
 
     public MachinePlayer() {
         strategy = new RandomMoveSelectionStrategy();

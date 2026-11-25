@@ -147,6 +147,13 @@ public class BoardRepository {
 
                     board = new Board(rows, columns);
                     board.setPlayers(human, machine);
+
+                    // Check whether both players were configured
+                    if (board.getHumanPlayer() == null ||
+                            board.getMachinePlayer() == null) {
+                        throw new SQLException(
+                                "Invalid player configuration!");
+                    }
                 }
             }
 
@@ -172,9 +179,23 @@ public class BoardRepository {
                                         result.getString("orientation"))
                         );
 
+                        // Check whether the vehicle was actually added
+                        int oldCount = board.getVehicleCount();
+
                         board.addVehicle(vehicle);
+
+                        if (board.getVehicleCount() == oldCount) {
+                            throw new SQLException(
+                                    "Invalid vehicle in database!");
+                        }
                     }
                 }
+            }
+
+            // Check whether the configuration contains vehicles
+            if (board.getVehicleCount() == 0) {
+                throw new SQLException(
+                        "No vehicles found for this board!");
             }
 
             board.saveStartingConfiguration();

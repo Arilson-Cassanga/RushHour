@@ -1,6 +1,9 @@
-package rushhour;
-import java.util.ArrayList;
 
+package rushhour;
+
+/**
+ * Represents a player and their assigned Hero Car and exit.
+ */
 public class Player {
 
     private final String name;
@@ -8,7 +11,26 @@ public class Player {
     private final int exitRow;
     private final int exitColumn;
 
+    /**
+     * Creates a player with a name, Hero Car and exit position.
+     */
     public Player(String name, String heroVehicleId, int exitRow, int exitColumn) {
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player name cannot be empty!");
+        }
+
+        if (heroVehicleId == null || heroVehicleId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Hero vehicle ID cannot be empty!");
+        }
+
+        if (exitRow < 0) {
+            throw new IllegalArgumentException("Invalid exit row!");
+        }
+
+        if (exitColumn < -1) {
+            throw new IllegalArgumentException("Invalid exit column!");
+        }
 
         this.name = name;
         this.heroVehicleId = heroVehicleId;
@@ -33,5 +55,3 @@ public class Player {
         return exitColumn;
     }
 }
-
-
